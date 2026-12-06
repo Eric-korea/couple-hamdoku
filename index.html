@@ -292,6 +292,8 @@
     width: 100%;
     height: 100%;
     display: grid;
+    gap: 1.5px;
+    background: #3b342f;
   }
 
   .cell {
@@ -301,16 +303,9 @@
     justify-content: center;
     font-weight: 800;
     cursor: pointer;
-    border-right: 1px solid rgba(0,0,0,0.12);
-    border-bottom: 1px solid rgba(0,0,0,0.12);
     transition: transform 0.1s ease, filter 0.15s ease;
     overflow: hidden;
   }
-
-  .cell.bt { border-top: 2.5px solid #2b2623; }
-  .cell.bb { border-bottom: 2.5px solid #2b2623; }
-  .cell.bl { border-left: 2.5px solid #2b2623; }
-  .cell.br { border-right: 2.5px solid #2b2623; }
 
   .cell.mark-x::after {
     content: "✕";
@@ -993,11 +988,6 @@
         cell.dataset.r = r;
         cell.dataset.c = c;
         cell.style.backgroundColor = PALETTE[regions[r][c] % PALETTE.length];
-
-        if (r === 0 || regions[r - 1][c] !== regions[r][c]) cell.classList.add("bt");
-        if (r === N - 1 || regions[r + 1][c] !== regions[r][c]) cell.classList.add("bb");
-        if (c === 0 || regions[r][c - 1] !== regions[r][c]) cell.classList.add("bl");
-        if (c === N - 1 || regions[r][c + 1] !== regions[r][c]) cell.classList.add("br");
 
         const st = cellState[r][c];
         if (st === 1) {
