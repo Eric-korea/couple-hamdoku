@@ -844,11 +844,16 @@
 
   function generatePuzzle(n, seedStr) {
     const rng = mulberry32(hashSeed(seedStr));
-    for (let attempt = 0; attempt < 250; attempt++) {
+    for (let attempt = 0; attempt < 2500; attempt++) {
       const sol = randomQueensSolution(n, rng);
       const regs = Array.from({ length: n }, () => new Array(n).fill(-1));
       const frontiers = Array.from({ length: n }, () => []);
       const sizes = new Array(n).fill(1);
+      const caps = new Array(n).fill(n * n);
+      const ids = shuffle(Array.from({ length: n }, (_, i) => i), rng);
+      caps[ids[0]] = rng() < 0.5 ? 1 : 2;
+      caps[ids[1]] = rng() < 0.5 ? 2 : 3;
+      if (n >= 8) caps[ids[2]] = rng() < 0.5 ? 2 : 3;
 
       for (let r = 0; r < n; r++) {
         const c = sol[r];
@@ -866,13 +871,16 @@
         const active = [];
         for (let i = 0; i < n; i++) {
           frontiers[i] = frontiers[i].filter(([r, c]) => regs[r][c] === -1);
-          if (frontiers[i].length > 0) active.push(i);
+          if (frontiers[i].length > 0 && sizes[i] < caps[i]) active.push(i);
+        }
+        if (active.length === 0) {
+          for (let i = 0; i < n; i++) {
+            if (frontiers[i].length > 0) active.push(i);
+          }
         }
         if (active.length === 0) break;
 
-        active.sort((a, b) => sizes[a] - sizes[b]);
-        const pickPool = active.slice(0, Math.min(3, active.length));
-        const regId = pickPool[Math.floor(rng() * pickPool.length)];
+        const regId = active[Math.floor(rng() * active.length)];
         const fList = frontiers[regId];
         const idx = Math.floor(rng() * fList.length);
         const [r, c] = fList.splice(idx, 1)[0];
@@ -894,7 +902,6 @@
         return { sol, regs };
       }
     }
-    // Fallback: row-aligned unique check shouldn't fail, return last valid
     const sol = randomQueensSolution(n, rng);
     const regs = Array.from({ length: n }, (_, r) => new Array(n).fill(r));
     return { sol, regs };
