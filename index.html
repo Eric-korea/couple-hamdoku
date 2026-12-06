@@ -533,7 +533,7 @@
     <div class="controls">
       <div class="ctrl-group">
         <button type="button" class="ctrl-btn active" id="autoXBtn">자동 ✕ 켜짐</button>
-        <button type="button" class="ctrl-btn" id="tapModeBtn">1탭: ✕ · 2탭: 얼굴</button>
+        <button type="button" class="ctrl-btn" id="tapModeBtn">1탭: ✕ · 더블탭: 얼굴</button>
       </div>
       <div class="ctrl-group">
         <button type="button" class="ctrl-btn" id="hintBtn">💡 힌트</button>
@@ -1062,6 +1062,8 @@
     }
   }
 
+  let lastTapInfo = { r: -1, c: -1, time: 0 };
+
   function handleCellTap(r, c) {
     if (gameOver || cellState[r][c] === 2) return;
     ensureBgmPlaying();
@@ -1070,12 +1072,16 @@
       tryPlaceFace(r, c);
       return;
     }
-    if (cellState[r][c] === 0) {
-      cellState[r][c] = 1;
-      renderBoard();
-    } else if (cellState[r][c] === 1) {
+    const nowMs = Date.now();
+    const isDoubleTap = lastTapInfo.r === r && lastTapInfo.c === c && (nowMs - lastTapInfo.time) <= 350;
+    if (isDoubleTap) {
+      lastTapInfo = { r: -1, c: -1, time: 0 };
       tryPlaceFace(r, c);
+      return;
     }
+    lastTapInfo = { r, c, time: nowMs };
+    cellState[r][c] = cellState[r][c] === 0 ? 1 : 0;
+    renderBoard();
   }
 
   function showResultModal(won) {
@@ -1172,7 +1178,7 @@
 
   tapModeBtn.addEventListener("click", () => {
     directFaceTap = !directFaceTap;
-    tapModeBtn.textContent = directFaceTap ? "1탭: 바로 얼굴" : "1탭: ✕ · 2탭: 얼굴";
+    tapModeBtn.textContent = directFaceTap ? "1탭: 바로 얼굴" : "1탭: ✕ · 더블탭: 얼굴";
     tapModeBtn.classList.toggle("active", directFaceTap);
   });
 
