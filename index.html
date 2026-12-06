@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="우리 햄도쿠">
+<meta name="theme-color" content="#fffaf3">
+<title>우리 얼굴 찾기 · 햄도쿠</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #fffaf3;
+    --surface: #ffffff;
+    --surface-2: #f6f1e9;
+    --text: #221f1c;
+    --text-sub: #78716c;
+    --border: #e7dfd5;
+    --accent: #f97316;
+    --accent-soft: #fff1e6;
+    --me: #2563eb;
+    --me-soft: #eff6ff;
+    --wife: #e03131;
+    --wife-soft: #fff5f5;
+    --danger: #e03131;
+    --shadow: 0 6px 22px rgba(34, 31, 28, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141312;
+      --surface: #1e1c1a;
+      --surface-2: #2a2724;
+      --text: #f5f3ef;
+      --text-sub: #a8a29e;
+      --border: #36322e;
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.16);
+      --me: #60a5fa;
+      --me-soft: rgba(96, 165, 250, 0.16);
+      --wife: #ff6b6b;
+      --wife-soft: rgba(255, 107, 107, 0.16);
+      --danger: #ff6b6b;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.38);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+    padding: 12px 12px calc(26px + env(safe-area-inset-bottom));
+  }
+
+  button {
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    background: none;
+    color: inherit;
+  }
+
+  .hidden { display: none !important; }
+
+  .lock-screen {
+    min-height: calc(100dvh - 44px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lock-card {
+    width: 100%;
+    max-width: 350px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 28px 22px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .lock-icon { font-size: 38px; }
+  .lock-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .lock-sub { font-size: 13px; color: var(--text-sub); }
+  .lock-form { display: flex; flex-direction: column; gap: 10px; }
+
+  .lock-input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    text-align: center;
+    font-size: 20px;
+    letter-spacing: 0.25em;
+    font-weight: 700;
+  }
+
+  .lock-err { font-size: 13px; font-weight: 600; color: var(--danger); min-height: 18px; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .wrap {
+    max-width: 500px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-title {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pill-btn {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  .player-switch {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .player-opt {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  .player-opt.active[data-player="병웅"] { background: var(--me-soft); color: var(--me); }
+  .player-opt.active[data-player="은진"] { background: var(--wife-soft); color: var(--wife); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .mode-tab {
+    padding: 8px 4px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--text-sub);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    border: 1.5px solid transparent;
+  }
+
+  .mode-tab.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .seeds {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 18px;
+  }
+
+  .seed.lost {
+    opacity: 0.22;
+    filter: grayscale(1);
+  }
+
+  .timer {
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+
+  .board-wrap {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2.5px solid #2b2623;
+    background: #2b2623;
+  }
+
+  .board {
+    width: 100%;
+    height: 100%;
+    display: grid;
+  }
+
+  .cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    cursor: pointer;
+    border-right: 1px solid rgba(0,0,0,0.12);
+    border-bottom: 1px solid rgba(0,0,0,0.12);
+    transition: transform 0.1s ease, filter 0.15s ease;
+    overflow: hidden;
+  }
+
+  .cell.bt { border-top: 2.5px solid #2b2623; }
+  .cell.bb { border-bottom: 2.5px solid #2b2623; }
+  .cell.bl { border-left: 2.5px solid #2b2623; }
+  .cell.br { border-right: 2.5px solid #2b2623; }
+
+  .cell.mark-x::after {
+    content: "✕";
+    font-size: 15px;
+    font-weight: 700;
+    color: rgba(34, 31, 28, 0.42);
+  }
+
+  .cell.auto-x::after {
+    content: "·";
+    font-size: 22px;
+    font-weight: 900;
+    color: rgba(34, 31, 28, 0.28);
+  }
+
+  .cell.wrong {
+    animation: shake 0.35s ease;
+    box-shadow: inset 0 0 0 3px #e03131;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  .face-token {
+    width: 82%;
+    height: 82%;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+    animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+  }
+
+  .emoji-token {
+    font-size: 24px;
+    animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.4); opacity: 0.4; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ctrl-group {
+    display: flex;
+    gap: 6px;
+  }
+
+  .ctrl-btn {
+    padding: 8px 11px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .ctrl-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+
+  .rules-tip {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  .score-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .score-title {
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .duel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .duel-box {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .duel-box.me { background: var(--me-soft); }
+  .duel-box.wife { background: var(--wife-soft); }
+
+  .duel-name {
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .duel-box.me .duel-name { color: var(--me); }
+  .duel-box.wife .duel-name { color: var(--wife); }
+
+  .duel-stat {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .duel-sub {
+    font-size: 11px;
+    color: var(--text-sub);
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.52);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 50;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 340px;
+    background: var(--surface);
+    border-radius: 22px;
+    padding: 22px 18px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.3);
+  }
+
+  .modal-faces {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .modal-faces img {
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+  }
+
+  .modal-title { font-size: 20px; font-weight: 800; }
+  .modal-desc { font-size: 14px; color: var(--text-sub); }
+</style>
+</head>
+<body>
+
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-icon">🐹</div>
+    <div class="lock-title">우리 얼굴 찾기 · 햄도쿠</div>
+    <div class="lock-sub">캘린더랑 같은 비밀번호로 열려요</div>
+    <form class="lock-form" id="lockForm">
+      <input class="lock-input" id="pinInput" type="password" inputmode="numeric" placeholder="••••••" autocomplete="off" required>
+      <div class="lock-err" id="lockErr"></div>
+      <button class="btn-primary" id="unlockBtn" type="submit">열기</button>
+    </form>
+  </div>
+</div>
+
+<div class="wrap hidden" id="mainWrap">
+  <div class="topbar">
+    <div class="brand">
+      <span style="font-size:22px;">🐹</span>
+      <span class="brand-title">우리 얼굴 햄도쿠</span>
+    </div>
+    <div class="top-actions">
+      <div class="player-switch" id="playerSwitch">
+        <button type="button" class="player-opt" data-player="병웅">병웅</button>
+        <button type="button" class="player-opt" data-player="은진">은진</button>
+      </div>
+      <button type="button" class="pill-btn" id="lockNowBtn">🔒</button>
+    </div>
+  </div>
+
+  <div class="mode-tabs" id="modeTabs">
+    <button type="button" class="mode-tab active" data-mode="daily">오늘의 판</button>
+    <button type="button" class="mode-tab" data-mode="6">6×6 쉬움</button>
+    <button type="button" class="mode-tab" data-mode="7">7×7 보통</button>
+    <button type="button" class="mode-tab" data-mode="8">8×8 어려움</button>
+  </div>
+
+  <section class="card">
+    <div class="hud">
+      <div class="seeds" id="seedsEl" aria-label="남은 기회"></div>
+      <div class="timer" id="timerEl">00:00</div>
+    </div>
+
+    <div class="board-wrap">
+      <div class="board" id="boardEl"></div>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl-group">
+        <button type="button" class="ctrl-btn active" id="autoXBtn">자동 ✕ 켜짐</button>
+        <button type="button" class="ctrl-btn" id="tapModeBtn">1탭: ✕ · 2탭: 얼굴</button>
+      </div>
+      <div class="ctrl-group">
+        <button type="button" class="ctrl-btn" id="hintBtn">💡 힌트</button>
+        <button type="button" class="ctrl-btn" id="newGameBtn">🔄 새 판</button>
+      </div>
+    </div>
+
+    <div class="rules-tip">
+      각 가로줄 · 세로줄 · 색깔 구역마다 <b>우리 얼굴 1개씩</b>! 얼굴끼리는 대각선으로도 닿을 수 없어요. (드래그하면 연속 ✕ 표시)
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="score-header">
+      <span class="score-title" id="scoreTitle">🏆 오늘의 판 대결</span>
+      <span style="font-size:11px; color:var(--text-sub);" id="syncStatus">동기화됨</span>
+    </div>
+    <div class="duel-grid" id="duelGrid"></div>
+  </section>
+</div>
+
+<div class="modal-backdrop hidden" id="resultModal">
+  <div class="modal-card">
+    <div class="modal-faces" id="modalFaces"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-desc" id="modalDesc"></div>
+    <button type="button" class="btn-primary" id="modalActionBtn">다음 판 하기</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const SUPABASE_URL = "https://jhlkacdddxirtvdjzqrv.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_8YZC1KgyFw-fJJo3--4VsQ_lv4V-iFt";
+  const AUTH_EMAIL = "couple@eric-calendar.local";
+  const SESSION_KEY = "couple_hamdoku_session_v1";
+  const PLAYER_KEY = "couple_hamdoku_player_v1";
+
+  const PALETTE = [
+    "#ffd6d6", "#d8f5a2", "#ffe8a3", "#d0ebff",
+    "#e5dbff", "#ffd8a8", "#c3fae8", "#f3d9fa"
+  ];
+
+  const lockScreen = document.getElementById("lockScreen");
+  const mainWrap = document.getElementById("mainWrap");
+  const lockForm = document.getElementById("lockForm");
+  const pinInput = document.getElementById("pinInput");
+  const lockErr = document.getElementById("lockErr");
+  const unlockBtn = document.getElementById("unlockBtn");
+
+  const boardEl = document.getElementById("boardEl");
+  const seedsEl = document.getElementById("seedsEl");
+  const timerEl = document.getElementById("timerEl");
+  const autoXBtn = document.getElementById("autoXBtn");
+  const tapModeBtn = document.getElementById("tapModeBtn");
+  const hintBtn = document.getElementById("hintBtn");
+  const newGameBtn = document.getElementById("newGameBtn");
+  const scoreTitle = document.getElementById("scoreTitle");
+  const duelGrid = document.getElementById("duelGrid");
+  const syncStatus = document.getElementById("syncStatus");
+
+  const resultModal = document.getElementById("resultModal");
+  const modalFaces = document.getElementById("modalFaces");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalDesc = document.getElementById("modalDesc");
+  const modalActionBtn = document.getElementById("modalActionBtn");
+
+  let session = loadSession();
+  let currentPlayer = localStorage.getItem(PLAYER_KEY) || "병웅";
+  let currentMode = "daily";
+  let autoXEnabled = true;
+  let directFaceTap = false;
+
+  let facePhotos = [];
+  let scores = [];
+
+  let N = 7;
+  let solution = [];
+  let regions = [];
+  let cellState = []; // 0: empty, 1: manual X, 2: placed face
+  let cellFace = [];
+  let mistakes = 0;
+  let gameOver = false;
+  let elapsedSec = 0;
+  let timerHandle = null;
+  let timerStarted = false;
+
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveSession(data) {
+    session = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: Date.now() + ((data.expires_in || 3600) - 60) * 1000
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  }
+
+  function showLocked(msg = "") {
+    session = null;
+    localStorage.removeItem(SESSION_KEY);
+    stopTimer();
+    mainWrap.classList.add("hidden");
+    lockScreen.classList.remove("hidden");
+    lockErr.textContent = msg;
+    pinInput.value = "";
+  }
+
+  function showUnlocked() {
+    lockErr.textContent = "";
+    lockScreen.classList.add("hidden");
+    mainWrap.classList.remove("hidden");
+  }
+
+  async function signInWithPin(pin) {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: AUTH_EMAIL, password: pin })
+    });
+    if (!res.ok) throw new Error("INVALID_PIN");
+    saveSession(await res.json());
+  }
+
+  async function ensureToken() {
+    if (!session || !session.refresh_token) throw new Error("NO_SESSION");
+    if (Date.now() < (session.expires_at || 0)) return session.access_token;
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: session.refresh_token })
+    });
+    if (!res.ok) throw new Error("SESSION_EXPIRED");
+    saveSession(await res.json());
+    return session.access_token;
+  }
+
+  async function authHeaders(extra = {}) {
+    const token = await ensureToken();
+    return {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      ...extra
+    };
+  }
+
+  function todayKeyKST() {
+    const now = new Date(Date.now() + 9 * 3600 * 1000);
+    return now.toISOString().slice(0, 10);
+  }
+
+  function hashSeed(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(arr, rng) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function randomQueensSolution(n, rng) {
+    const cols = Array.from({ length: n }, (_, i) => i);
+    const used = new Array(n).fill(false);
+    const sol = new Array(n).fill(-1);
+
+    function dfs(r) {
+      if (r === n) return true;
+      const order = shuffle([...cols], rng);
+      for (const c of order) {
+        if (used[c]) continue;
+        if (r > 0 && Math.abs(sol[r - 1] - c) <= 1) continue;
+        used[c] = true;
+        sol[r] = c;
+        if (dfs(r + 1)) return true;
+        used[c] = false;
+      }
+      return false;
+    }
+    dfs(0);
+    return sol;
+  }
+
+  function countSolutions(n, regs, limit = 2) {
+    const regCells = Array.from({ length: n }, () => []);
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        regCells[regs[r][c]].push([r, c]);
+      }
+    }
+    regCells.sort((a, b) => a.length - b.length);
+
+    const usedRow = new Array(n).fill(false);
+    const usedCol = new Array(n).fill(false);
+    const placed = [];
+    let count = 0;
+
+    function ok(r, c) {
+      if (usedRow[r] || usedCol[c]) return false;
+      for (const [pr, pc] of placed) {
+        if (Math.abs(pr - r) <= 1 && Math.abs(pc - c) <= 1) return false;
+      }
+      return true;
+    }
+
+    function solve(idx) {
+      if (count >= limit) return;
+      if (idx === n) {
+        count += 1;
+        return;
+      }
+      for (const [r, c] of regCells[idx]) {
+        if (!ok(r, c)) continue;
+        usedRow[r] = true;
+        usedCol[c] = true;
+        placed.push([r, c]);
+        solve(idx + 1);
+        placed.pop();
+        usedRow[r] = false;
+        usedCol[c] = false;
+        if (count >= limit) return;
+      }
+    }
+
+    solve(0);
+    return count;
+  }
+
+  function generatePuzzle(n, seedStr) {
+    const rng = mulberry32(hashSeed(seedStr));
+    for (let attempt = 0; attempt < 250; attempt++) {
+      const sol = randomQueensSolution(n, rng);
+      const regs = Array.from({ length: n }, () => new Array(n).fill(-1));
+      const frontiers = Array.from({ length: n }, () => []);
+      const sizes = new Array(n).fill(1);
+
+      for (let r = 0; r < n; r++) {
+        const c = sol[r];
+        regs[r][c] = r;
+        for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < n && nc >= 0 && nc < n) {
+            frontiers[r].push([nr, nc]);
+          }
+        }
+      }
+
+      let remaining = n * n - n;
+      while (remaining > 0) {
+        const active = [];
+        for (let i = 0; i < n; i++) {
+          frontiers[i] = frontiers[i].filter(([r, c]) => regs[r][c] === -1);
+          if (frontiers[i].length > 0) active.push(i);
+        }
+        if (active.length === 0) break;
+
+        active.sort((a, b) => sizes[a] - sizes[b]);
+        const pickPool = active.slice(0, Math.min(3, active.length));
+        const regId = pickPool[Math.floor(rng() * pickPool.length)];
+        const fList = frontiers[regId];
+        const idx = Math.floor(rng() * fList.length);
+        const [r, c] = fList.splice(idx, 1)[0];
+        if (regs[r][c] !== -1) continue;
+
+        regs[r][c] = regId;
+        sizes[regId] += 1;
+        remaining -= 1;
+
+        for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < n && nc >= 0 && nc < n && regs[nr][nc] === -1) {
+            frontiers[regId].push([nr, nc]);
+          }
+        }
+      }
+
+      if (remaining === 0 && countSolutions(n, regs, 2) === 1) {
+        return { sol, regs };
+      }
+    }
+    // Fallback: row-aligned unique check shouldn't fail, return last valid
+    const sol = randomQueensSolution(n, rng);
+    const regs = Array.from({ length: n }, (_, r) => new Array(n).fill(r));
+    return { sol, regs };
+  }
+
+  function startTimer() {
+    if (timerStarted) return;
+    timerStarted = true;
+    timerHandle = setInterval(() => {
+      elapsedSec += 1;
+      renderTimer();
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerHandle) {
+      clearInterval(timerHandle);
+      timerHandle = null;
+    }
+    timerStarted = false;
+  }
+
+  function renderTimer() {
+    const m = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
+    const s = String(elapsedSec % 60).padStart(2, "0");
+    timerEl.textContent = `${m}:${s}`;
+  }
+
+  function renderSeeds() {
+    seedsEl.textContent = "";
+    for (let i = 0; i < 3; i++) {
+      const span = document.createElement("span");
+      span.className = "seed" + (i >= 3 - mistakes ? " lost" : "");
+      span.textContent = "🌻";
+      seedsEl.appendChild(span);
+    }
+  }
+
+  function isAutoX(r, c) {
+    if (!autoXEnabled || cellState[r][c] !== 0) return false;
+    const reg = regions[r][c];
+    for (let rr = 0; rr < N; rr++) {
+      for (let cc = 0; cc < N; cc++) {
+        if (cellState[rr][cc] !== 2) continue;
+        if (rr === r || cc === c || regions[rr][cc] === reg) return true;
+        if (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1) return true;
+      }
+    }
+    return false;
+  }
+
+  function pickRandomFace() {
+    if (facePhotos.length === 0) return null;
+    return facePhotos[Math.floor(Math.random() * facePhotos.length)];
+  }
+
+  function startNewGame(randomSalt = false) {
+    stopTimer();
+    elapsedSec = 0;
+    mistakes = 0;
+    gameOver = false;
+    renderTimer();
+    renderSeeds();
+    resultModal.classList.add("hidden");
+
+    const seed = currentMode === "daily" && !randomSalt
+      ? `daily-${todayKeyKST()}`
+      : `mode-${currentMode}-${Date.now()}-${Math.random()}`;
+    N = currentMode === "daily" ? 7 : Number(currentMode);
+
+    const puz = generatePuzzle(N, seed);
+    solution = puz.sol;
+    regions = puz.regs;
+    cellState = Array.from({ length: N }, () => new Array(N).fill(0));
+    cellFace = Array.from({ length: N }, () => new Array(N).fill(null));
+    renderBoard();
+    renderScoreboard();
+  }
+
+  function renderBoard() {
+    boardEl.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+    boardEl.style.gridTemplateRows = `repeat(${N}, 1fr)`;
+    boardEl.textContent = "";
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        cell.dataset.r = r;
+        cell.dataset.c = c;
+        cell.style.backgroundColor = PALETTE[regions[r][c] % PALETTE.length];
+
+        if (r === 0 || regions[r - 1][c] !== regions[r][c]) cell.classList.add("bt");
+        if (r === N - 1 || regions[r + 1][c] !== regions[r][c]) cell.classList.add("bb");
+        if (c === 0 || regions[r][c - 1] !== regions[r][c]) cell.classList.add("bl");
+        if (c === N - 1 || regions[r][c + 1] !== regions[r][c]) cell.classList.add("br");
+
+        const st = cellState[r][c];
+        if (st === 1) {
+          cell.classList.add("mark-x");
+        } else if (st === 2) {
+          const face = cellFace[r][c];
+          if (face && face.data_url) {
+            const img = document.createElement("img");
+            img.className = "face-token";
+            img.src = face.data_url;
+            img.alt = face.label || "우리 얼굴";
+            cell.appendChild(img);
+          } else {
+            const em = document.createElement("span");
+            em.className = "emoji-token";
+            em.textContent = "🐹";
+            cell.appendChild(em);
+          }
+        } else if (isAutoX(r, c)) {
+          cell.classList.add("auto-x");
+        }
+
+        boardEl.appendChild(cell);
+      }
+    }
+  }
+
+  function checkWin() {
+    let placedCount = 0;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (cellState[r][c] === 2) placedCount += 1;
+      }
+    }
+    if (placedCount === N) {
+      gameOver = true;
+      stopTimer();
+      saveScore();
+      showResultModal(true);
+    }
+  }
+
+  function tryPlaceFace(r, c) {
+    if (gameOver || cellState[r][c] === 2) return;
+    startTimer();
+    if (solution[r] === c) {
+      cellState[r][c] = 2;
+      cellFace[r][c] = pickRandomFace();
+      renderBoard();
+      checkWin();
+    } else {
+      mistakes += 1;
+      cellState[r][c] = 1;
+      renderSeeds();
+      renderBoard();
+      const wrongEl = boardEl.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+      if (wrongEl) wrongEl.classList.add("wrong");
+      if (mistakes >= 3) {
+        gameOver = true;
+        stopTimer();
+        setTimeout(() => showResultModal(false), 380);
+      }
+    }
+  }
+
+  function handleCellTap(r, c) {
+    if (gameOver || cellState[r][c] === 2) return;
+    startTimer();
+    if (directFaceTap) {
+      tryPlaceFace(r, c);
+      return;
+    }
+    if (cellState[r][c] === 0) {
+      cellState[r][c] = 1;
+      renderBoard();
+    } else if (cellState[r][c] === 1) {
+      tryPlaceFace(r, c);
+    }
+  }
+
+  function showResultModal(won) {
+    modalFaces.textContent = "";
+    for (const f of facePhotos.slice(0, 4)) {
+      const img = document.createElement("img");
+      img.src = f.data_url;
+      img.alt = f.label || "얼굴";
+      modalFaces.appendChild(img);
+    }
+    if (won) {
+      const m = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
+      const s = String(elapsedSec % 60).padStart(2, "0");
+      modalTitle.textContent = `🎉 ${currentPlayer} 클리어!`;
+      modalDesc.textContent = `${m}:${s} 만에 우리 얼굴 ${N}개를 모두 찾았어요! (남은 씨앗 ${3 - mistakes}개)`;
+      modalActionBtn.textContent = currentMode === "daily" ? "6×6 새 판 해보기" : "새 판 하기";
+    } else {
+      modalTitle.textContent = "🌻 씨앗을 다 썼어요!";
+      modalDesc.textContent = "조금만 더 신중하게 다시 도전해 볼까요?";
+      modalActionBtn.textContent = "새 판으로 다시";
+    }
+    resultModal.classList.remove("hidden");
+  }
+
+  modalActionBtn.addEventListener("click", () => {
+    if (currentMode === "daily") {
+      startNewGame(true);
+    } else {
+      startNewGame(true);
+    }
+  });
+
+  // Pointer drag for continuous X marking
+  let pointerDown = false;
+  let draggedCells = new Set();
+  let startCell = null;
+
+  function cellFromPoint(clientX, clientY) {
+    const el = document.elementFromPoint(clientX, clientY);
+    const cell = el && el.closest ? el.closest(".cell") : null;
+    if (!cell || !boardEl.contains(cell)) return null;
+    return [Number(cell.dataset.r), Number(cell.dataset.c)];
+  }
+
+  boardEl.addEventListener("pointerdown", (e) => {
+    if (gameOver) return;
+    const pos = cellFromPoint(e.clientX, e.clientY);
+    if (!pos) return;
+    pointerDown = true;
+    draggedCells = new Set();
+    startCell = pos;
+    draggedCells.add(`${pos[0]},${pos[1]}`);
+  });
+
+  boardEl.addEventListener("pointermove", (e) => {
+    if (!pointerDown || gameOver) return;
+    const pos = cellFromPoint(e.clientX, e.clientY);
+    if (!pos) return;
+    const key = `${pos[0]},${pos[1]}`;
+    if (draggedCells.has(key)) return;
+    draggedCells.add(key);
+
+    // Once dragging across >= 2 cells, mark empty cells as X
+    if (draggedCells.size === 2 && startCell) {
+      const [sr, sc] = startCell;
+      if (cellState[sr][sc] === 0) cellState[sr][sc] = 1;
+    }
+    if (cellState[pos[0]][pos[1]] === 0) {
+      startTimer();
+      cellState[pos[0]][pos[1]] = 1;
+      renderBoard();
+    }
+  });
+
+  function endPointer() {
+    if (!pointerDown) return;
+    pointerDown = false;
+    if (draggedCells.size === 1 && startCell) {
+      handleCellTap(startCell[0], startCell[1]);
+    }
+    draggedCells.clear();
+    startCell = null;
+  }
+
+  window.addEventListener("pointerup", endPointer);
+  window.addEventListener("pointercancel", endPointer);
+
+  autoXBtn.addEventListener("click", () => {
+    autoXEnabled = !autoXEnabled;
+    autoXBtn.textContent = autoXEnabled ? "자동 ✕ 켜짐" : "자동 ✕ 꺼짐";
+    autoXBtn.classList.toggle("active", autoXEnabled);
+    renderBoard();
+  });
+
+  tapModeBtn.addEventListener("click", () => {
+    directFaceTap = !directFaceTap;
+    tapModeBtn.textContent = directFaceTap ? "1탭: 바로 얼굴" : "1탭: ✕ · 2탭: 얼굴";
+    tapModeBtn.classList.toggle("active", directFaceTap);
+  });
+
+  hintBtn.addEventListener("click", () => {
+    if (gameOver) return;
+    const candidates = [];
+    for (let r = 0; r < N; r++) {
+      if (cellState[r][solution[r]] !== 2) candidates.push([r, solution[r]]);
+    }
+    if (candidates.length === 0) return;
+    const [hr, hc] = candidates[Math.floor(Math.random() * candidates.length)];
+    tryPlaceFace(hr, hc);
+  });
+
+  newGameBtn.addEventListener("click", () => startNewGame(true));
+
+  document.querySelectorAll("#modeTabs .mode-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      currentMode = tab.dataset.mode;
+      document.querySelectorAll("#modeTabs .mode-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      startNewGame(false);
+    });
+  });
+
+  function updatePlayerUI() {
+    document.querySelectorAll("#playerSwitch .player-opt").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.player === currentPlayer);
+    });
+  }
+
+  document.querySelectorAll("#playerSwitch .player-opt").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentPlayer = btn.dataset.player;
+      localStorage.setItem(PLAYER_KEY, currentPlayer);
+      updatePlayerUI();
+    });
+  });
+
+  function currentModeKey() {
+    return currentMode === "daily" ? `daily-${todayKeyKST()}` : `${currentMode}x${currentMode}`;
+  }
+
+  function formatSec(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function renderScoreboard() {
+    const mKey = currentModeKey();
+    scoreTitle.textContent = currentMode === "daily"
+      ? `🏆 오늘의 판 대결 (${todayKeyKST().slice(5)})`
+      : `🏆 ${currentMode}×${currentMode} 최고 기록`;
+
+    duelGrid.textContent = "";
+    for (const [who, cls] of [["병웅", "me"], ["은진", "wife"]]) {
+      const box = document.createElement("div");
+      box.className = `duel-box ${cls}`;
+
+      const name = document.createElement("div");
+      name.className = "duel-name";
+      name.textContent = who;
+      box.appendChild(name);
+
+      const list = scores.filter(s => s.player === who && s.mode === mKey)
+        .sort((a, b) => a.time_sec - b.time_sec || a.mistakes - b.mistakes);
+
+      const stat = document.createElement("div");
+      stat.className = "duel-stat";
+      const sub = document.createElement("div");
+      sub.className = "duel-sub";
+
+      if (list.length > 0) {
+        const best = list[0];
+        stat.textContent = `${formatSec(best.time_sec)}`;
+        sub.textContent = `남은 씨앗 ${3 - best.mistakes}개 · ${list.length}회 클리어`;
+      } else {
+        stat.textContent = "아직 기록 없음";
+        sub.textContent = "첫 클리어에 도전해 보세요!";
+      }
+
+      box.appendChild(stat);
+      box.appendChild(sub);
+      duelGrid.appendChild(box);
+    }
+  }
+
+  async function saveScore() {
+    try {
+      const h = await authHeaders({ Prefer: "return=representation" });
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/hamdoku_scores`, {
+        method: "POST",
+        headers: h,
+        body: JSON.stringify({
+          player: currentPlayer,
+          mode: currentModeKey(),
+          time_sec: elapsedSec,
+          mistakes
+        })
+      });
+      if (res.ok) {
+        await fetchScores();
+      }
+    } catch (_) {}
+  }
+
+  async function fetchAssets() {
+    try {
+      const h = await authHeaders();
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/hamdoku_assets?select=id,label,data_url&order=id.asc`, { headers: h });
+      if (res.ok) {
+        facePhotos = await res.json();
+      }
+    } catch (_) {}
+  }
+
+  async function fetchScores() {
+    try {
+      const h = await authHeaders();
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/hamdoku_scores?select=*&order=created_at.desc&limit=200`, { headers: h });
+      if (res.status === 401) {
+        showLocked("세션이 만료되었어요. 비밀번호를 다시 입력해 주세요.");
+        return false;
+      }
+      if (!res.ok) throw new Error("SCORE_ERR");
+      scores = await res.json();
+      syncStatus.textContent = "실시간 동기화됨";
+      renderScoreboard();
+      return true;
+    } catch (err) {
+      if (err.message === "NO_SESSION" || err.message === "SESSION_EXPIRED") {
+        showLocked("");
+        return false;
+      }
+      syncStatus.textContent = "연결 확인 필요";
+      return false;
+    }
+  }
+
+  async function bootApp() {
+    updatePlayerUI();
+    await fetchAssets();
+    const ok = await fetchScores();
+    if (ok) {
+      showUnlocked();
+      startNewGame(false);
+    }
+  }
+
+  lockForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pin = pinInput.value.trim();
+    if (!pin) return;
+    unlockBtn.disabled = true;
+    lockErr.textContent = "";
+    try {
+      await signInWithPin(pin);
+      await bootApp();
+    } catch (_) {
+      showLocked("비밀번호가 맞지 않아요. 다시 확인해 주세요.");
+    } finally {
+      unlockBtn.disabled = false;
+    }
+  });
+
+  document.getElementById("lockNowBtn").addEventListener("click", () => showLocked(""));
+
+  if (session && session.refresh_token) {
+    bootApp();
+  }
+})();
+</script>
+</body>
+</html>
